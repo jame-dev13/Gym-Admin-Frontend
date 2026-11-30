@@ -18,3 +18,9 @@ export const requireId = (id: Identifiable | null | undefined) => {
     throw new Error("Id value is required.");
   }
 };
+
+export const requireIds = (...ids: Identifiable[]) => {
+  const isMissing = ids.some(id => !id || !id.id)
+  if(isMissing)
+    throw new Error("Id's value are required.");
+};

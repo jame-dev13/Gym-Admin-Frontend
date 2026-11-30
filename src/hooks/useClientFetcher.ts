@@ -1,7 +1,13 @@
 import { api } from "@/services/api";
-import type { ApiErrorResponse, FetchResponse, Page, Slice } from "@/types/Types";
+import type {
+  ApiErrorResponse,
+  FetchResponse,
+  Page,
+  Slice,
+} from "@/types/Types";
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useQuery,
   type UndefinedInitialDataOptions,
 } from "@tanstack/react-query";
@@ -52,23 +58,21 @@ export function usePageFetchMapping<T, R = T>({
   });
 }
 
-export function useSliceFetchMapping<T, R = T>({
+export function useSliceFetchMapping<T>({
   uri,
   params,
   queryKey,
-  select,
-}: Omit<FetchMappingParams<T>, "options"> & {
-  select?: (data: Slice<T>) => Slice<R>;
-}) {
-  return useQuery<Slice<T>, ApiErrorResponse, Slice<R>>({
+}: Omit<FetchMappingParams<T>, "options">) {
+  return useInfiniteQuery<Slice<T>, ApiErrorResponse>({
     queryKey: [...queryKey, { ...params }],
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
       const { data } = await api.get<Slice<T>>(uri, {
-        params,
+        params: { ...params, page: pageParam },
       });
       return { ...data };
     },
-    select,
+    initialPageParam: 0,
+    getNextPageParam: ({ last, number }) => (last ? undefined : number + 1),
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 5,
   });

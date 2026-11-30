@@ -13,3 +13,17 @@ export const useCreateReply = (commentId: string) =>
     uri: pathBuilder.action(BASE_URI, commentId, "replies"),
     invalidateKey: current.all(commentId),
   });
+
+export const useEditReply = (commentId: string, replyId: string) =>
+  useMutationMapping<ReplyRequest, void>({
+    method: "put",
+    uri: pathBuilder.action(BASE_URI, commentId, `replies/${replyId}`),
+    invalidateKey: current.all(commentId),
+  });
+
+export const useRemoveReply = (commentId: string, replyId: string) =>
+  useMutationMapping<undefined, void>({
+    method: "delete",
+    uri: pathBuilder.action(BASE_URI, commentId, `replies/${replyId}`),
+    invalidateKey: current.all(commentId),
+  });

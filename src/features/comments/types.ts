@@ -27,6 +27,8 @@ export type ReplyResponse = Readonly<{
   replyFrom: string;
   replyText: string;
   createdAt: string;
+  editedAt: string;
+  isOwner: boolean;
 }>;
 
 export type ReplyRequest = Readonly<{

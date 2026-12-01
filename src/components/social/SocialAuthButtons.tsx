@@ -1,5 +1,6 @@
 import { IconFacebook, IconGoogle } from "@/components/icons/Icons";
 import type { SocialAuthButtonsProps } from "@/components/buttons/ButtonTypes";
+import { getOauth2Paths } from "@/features/auth/services/oauth2-paths";
 
 const providerButtonStyles = [
   "inline-flex",
@@ -25,18 +26,22 @@ const providerButtonStyles = [
   "active:scale-[0.98]",
 ].join(" ");
 
+const { google, facebook } = getOauth2Paths();
+
 const providers = [
   {
     key: "google",
     label: "Google",
     ariaLabel: "Sign in with Google",
     Icon: IconGoogle,
+    href: google,
   },
   {
     key: "facebook",
     label: "Facebook",
     ariaLabel: "Sign in with Facebook",
     Icon: IconFacebook,
+    href: facebook,
   },
 ];
 
@@ -54,10 +59,10 @@ export const SocialAuthButtons = ({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {providers.map(({ key, label, ariaLabel, Icon }) => (
+        {providers.map(({ key, label, ariaLabel, Icon, href }) => (
           <a
             key={key}
-            href="#"
+            href={href}
             aria-label={ariaLabel}
             className={providerButtonStyles}
           >

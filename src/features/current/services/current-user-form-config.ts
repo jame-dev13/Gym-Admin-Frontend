@@ -24,7 +24,7 @@ const UPDATE_CURRENT_FORM_CONFIG: ReadonlyArray<UpdateCurrentFormConfigType> = [
     required: true,
     name: "name",
     Field: Input,
-    getValue: (user) => user.name
+    getValue: (user) => user?.name ?? ""
   },
   {
     key: "email-input",
@@ -32,11 +32,11 @@ const UPDATE_CURRENT_FORM_CONFIG: ReadonlyArray<UpdateCurrentFormConfigType> = [
     required: true,
     name: "email",
     Field: EmailInput,
-    getValue: (user) => user.email
+    getValue: (user) => user?.email ?? ""
   },
   {
     key: "password-input",
-    label: "Password",
+    label: "New password",
     required: false,
     name: "password",
     Field: PasswordInput,

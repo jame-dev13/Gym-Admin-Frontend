@@ -21,15 +21,12 @@ const CurrentCardsFallback = () => (
     role="status"
     aria-label="Loading current user information"
     aria-busy="true"
-    className="grid gap-5 tab:grid-cols-2"
+    className="grid gap-5"
   >
-    {Array.from({ length: 2 }, (_, index) => (
-      <div
-        key={index}
-        aria-hidden="true"
-        className="h-64 animate-pulse rounded-2xl border border-border bg-surface-raised"
-      />
-    ))}
+    <div
+      aria-hidden="true"
+      className="h-64 animate-pulse rounded-2xl border border-border bg-surface-raised"
+    />
   </div>
 );
 
@@ -53,13 +50,11 @@ export const CurrentLayout = () => {
       aria-labelledby="current-user-heading"
       className="flex w-full flex-1 flex-col gap-6"
     >
-      {view === "profile" ? (
-        <Suspense fallback={<CurrentCardsFallback />}>
-          <div className="grid gap-5">
-            <CurrentUserSectionCard onEdit={showEditForm} />
-          </div>
-        </Suspense>
-      ) : (
+      <h2 id="current-user-heading" className="sr-only">
+        Current user
+      </h2>
+
+      {view === "edit" && selectedUser ? (
         <Suspense
           fallback={
             <FormSkeleton
@@ -68,13 +63,17 @@ export const CurrentLayout = () => {
             />
           }
         >
-          {selectedUser && (
-            <CurrentUserEditForm
-              user={selectedUser}
-              onCancel={showProfile}
-              onExit={showProfile}
-            />
-          )}
+          <CurrentUserEditForm
+            user={selectedUser}
+            onCancel={showProfile}
+            onExit={showProfile}
+          />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<CurrentCardsFallback />}>
+          <div className="grid gap-5">
+            <CurrentUserSectionCard onEdit={showEditForm} />
+          </div>
         </Suspense>
       )}
     </section>

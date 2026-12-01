@@ -1,7 +1,6 @@
 import { Dumbbell } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { LogoutBtn } from "@/components/buttons/LogoutBtn";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { ButtonCurrentInfoSkeleton } from "@/features/current/components/ButtonCurrentInfoSkeleton";
 import { HOME_SECTIONS } from "@/features/home/services/HomeSections";
@@ -38,12 +37,9 @@ export const HomeSidebar = () => {
       collapsedBrand={collapsedBrand}
       sections={HOME_SECTIONS}
       footer={
-        <article className={`tab:grid gap-2 max-tab:flex`}>
-          <Suspense fallback={<ButtonCurrentInfoSkeleton />}>
-            <LazyBtnCurrentInfo to="/home/settings" />
-          </Suspense>
-          <LogoutBtn className="w-full" />
-        </article>
+        <Suspense fallback={<ButtonCurrentInfoSkeleton />}>
+          <LazyBtnCurrentInfo to="/home/settings" />
+        </Suspense>
       }
     />
   );

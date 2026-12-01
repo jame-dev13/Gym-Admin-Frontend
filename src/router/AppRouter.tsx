@@ -35,20 +35,34 @@ export const AppRouter = () => {
         <Route path="/" element={<Landing />} />
         <Route path="/home" element={<HomeLayout />} caseSensitive>
           <Route index element={<HomeOverview />} />
-          {homePanelRoutes.map(({ path, title, description, Element }) => (
-            <Route
-              key={path}
-              path={path}
-              element={
-                Element ? (
-                  <Element />
-                ) : (
-                  <HomePanel title={title} description={description} />
-                )
-              }
-              caseSensitive
-            />
-          ))}
+          {homePanelRoutes.map(
+            ({ path, title, description, Element, children }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  Element ? (
+                    <Element />
+                  ) : (
+                    <HomePanel title={title} description={description} />
+                  )
+                }
+                caseSensitive
+              >
+                {children?.map(
+                  ({ path: childPath, index, Element: ChildElement }) => (
+                    <Route
+                      key={childPath ?? "index"}
+                      index={index}
+                      path={childPath}
+                      element={<ChildElement />}
+                      caseSensitive
+                    />
+                  ),
+                )}
+              </Route>
+            ),
+          )}
         </Route>
         <Route path="/welcome" element={<WelcomePage />} caseSensitive />
         <Route

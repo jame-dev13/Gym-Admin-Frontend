@@ -26,6 +26,7 @@ export const NotificationConfigCard = () => {
     () => notification?.data?.notifiable ?? false,
     [notification],
   );
+  const config = notification?.data;
 
   if (isPending || (isFetching && !notification)) {
     return (
@@ -44,7 +45,7 @@ export const NotificationConfigCard = () => {
     );
   }
 
-  if (isError) {
+  if (isError || !config) {
     return (
       <SectionCard {...sectionCardConfig} className="animate-fade-in-scale">
         <div
@@ -63,7 +64,7 @@ export const NotificationConfigCard = () => {
               We couldn't load your notification preferences
             </p>
             <p className="break-words text-sm text-text-secondary">
-              {error?.message ?? "Please try again in a moment."}
+              {error?.message || "Please try again in a moment."}
             </p>
           </div>
 
@@ -82,15 +83,15 @@ export const NotificationConfigCard = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      {isNotifiable && (
-        <NotificationInfoSection notification={notification.data} />
+      {isNotifiable && config && (
+        <NotificationInfoSection notification={config} />
       )}
 
       <SectionCard {...sectionCardConfig} className="animate-fade-in-scale">
         <NotificationEnablerSection isNotifiable={isNotifiable} />
         <NotificationSetupForm
           isNotifiable={isNotifiable}
-          currentDayRange={notification.data.rangeDaysNotification}
+          currentDayRange={config?.rangeDaysNotification ?? 0}
         />
       </SectionCard>
     </div>

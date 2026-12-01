@@ -1,11 +1,32 @@
 import { lazy, type JSX, type LazyExoticComponent } from "react";
 
+export type HomePanelChildRoute = {
+  path?: string;
+  index?: boolean;
+  Element: LazyExoticComponent<() => JSX.Element>;
+};
+
 export type HomePanelRoute = {
   path: string;
   title: string;
   description: string;
   Element?: LazyExoticComponent<() => JSX.Element>;
+  children?: HomePanelChildRoute[];
 };
+
+const CurrentLayoutPanel = lazy(() =>
+  import("@/features/current/layouts/CurrentLayout").then((mod) => ({
+    default: mod.CurrentLayout,
+  })),
+);
+
+const NotificationPreferencesPanel = lazy(() =>
+  import("@/features/notification/components/NotificationConfigCard").then(
+    (mod) => ({
+      default: mod.NotificationConfigCard,
+    }),
+  ),
+);
 
 export const homePanelRoutes: HomePanelRoute[] = [
   {
@@ -77,5 +98,19 @@ export const homePanelRoutes: HomePanelRoute[] = [
         default: mod.HomeSettingsLayout,
       })),
     ),
+    children: [
+      {
+        index: true,
+        Element: CurrentLayoutPanel,
+      },
+      {
+        path: "profile",
+        Element: CurrentLayoutPanel,
+      },
+      {
+        path: "preferences",
+        Element: NotificationPreferencesPanel,
+      },
+    ],
   },
 ];

@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import type { ListGap, ListItem } from "./ListTypes";
+import type { ListFooter, ListGap, ListItem } from "./ListTypes";
 import type { ApiErrorResponse, Page, SortDirection } from "@/types/Types";
 
 /**
@@ -67,6 +67,7 @@ export interface ListRendererConfig<T> {
   controls?: ReactNode;
   loadingMessage?: string;
   disabled?: boolean;
+  footer?: ListFooter;
 }
 
 export interface ListRendererProps<T> {

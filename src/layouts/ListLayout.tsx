@@ -37,11 +37,35 @@ export function ListLayout<T>({
   disabled = false,
   className = "",
   list,
+  footer,
 }: ListLayoutProps<T>) {
   const titleId = useId();
   const hasSort = (sortOptions?.length ?? 0) > 0;
   const hasSecondRow = hasSort || isSearchable;
   const hasPages = totalPages >= 1;
+
+  const pagination = (
+    <div className="flex justify-end">
+      <Pagination
+        totalElements={totalPages}
+        currentPage={currentPage}
+        onPageChange={onPageChange}
+        disabled={disabled}
+      />
+    </div>
+  );
+
+  const footerContent =
+    typeof footer === "function"
+      ? footer({ pagination, hasPages })
+      : hasPages
+        ? (
+            <>
+              {footer}
+              {pagination}
+            </>
+          )
+        : (footer ?? null);
 
   return (
     <section
@@ -51,11 +75,11 @@ export function ListLayout<T>({
     >
       <div
         data-testid="list-layout-card"
-        className="flex min-h-0 flex-col rounded-2xl border border-border bg-surface-raised shadow-sm tab:flex-1 tab:overflow-hidden"
+        className="flex w-full h-full min-h-0 flex-col rounded-2xl border border-border bg-surface-raised shadow-sm tab:flex-1 tab:overflow-hidden"
       >
         <div
           data-testid="list-layout-body"
-          className="min-h-0 max-h-[calc(100dvh-5rem)] overflow-auto tab:max-h-none tab:flex-1 tab:overscroll-contain"
+          className="min-h-0 h-full max-h-[calc(100dvh-5rem)] overflow-auto tab:max-h-none tab:flex-1 tab:overscroll-contain"
         >
           <div
             data-testid="list-layout-toolbar"
@@ -155,20 +179,13 @@ export function ListLayout<T>({
             )}
           </div>
         </div>
-        {hasPages && (
-          <div
+        {footerContent && (
+          <footer
             data-testid="list-layout-footer"
-            className="flex shrink-0 flex-col gap-3 rounded-b-2xl border-t border-border bg-surface-over/20 p-2 tab:rounded-none tab:flex-row tab:items-center tab:justify-between"
+            className="flex max-sm:flex-col shrink-0 gap-3 rounded-b-2xl border-t border-border bg-surface-over/20 p-2 tab:rounded-none tab:items-center"
           >
-            <div className="flex justify-center tab:justify-end">
-              <Pagination
-                totalElements={totalPages}
-                currentPage={currentPage}
-                onPageChange={onPageChange}
-                disabled={disabled}
-              />
-            </div>
-          </div>
+            {footerContent}
+          </footer>
         )}
       </div>
     </section>

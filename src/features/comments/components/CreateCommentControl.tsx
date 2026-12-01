@@ -12,7 +12,7 @@ const LazyCreateCurrentCommentForm = lazy(() =>
 );
 
 export const CreateCommentControl = () => {
-  const { isOpen: isModalOpen, openModal } = useModalContext();
+  const { isOpen: isModalOpen, openModal, closeModal } = useModalContext();
 
   const handleAdd = () => {
     openModal({
@@ -20,7 +20,7 @@ export const CreateCommentControl = () => {
       description: "Create a new comment.",
       size: "md",
       data: null,
-      render: () => <LazyCreateCurrentCommentForm />,
+      render: () => <LazyCreateCurrentCommentForm onCancel={closeModal} />,
     });
   };
 

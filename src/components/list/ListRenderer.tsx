@@ -31,6 +31,7 @@ export function ListRenderer<T>({ config }: ListRendererProps<T>) {
     controls,
     loadingMessage = DEFAULT_LOADING_MESSAGE,
     disabled = false,
+    footer
   } = config;
 
   const isSortable = (sort?.properties.length ?? 0) > 0;
@@ -84,6 +85,7 @@ export function ListRenderer<T>({ config }: ListRendererProps<T>) {
       errorMessage={error ? toErrorMessage(error) : null}
       disabled={disabled}
       list={listOptions}
+      footer={footer}
     />
   );
 }

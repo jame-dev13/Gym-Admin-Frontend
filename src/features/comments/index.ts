@@ -44,6 +44,9 @@ export {
 } from "@/features/comments/components/EditCurrentCommentForm";
 export { CreateCurrentCommentForm } from "@/features/comments/components/CreateCurrentCommentForm";
 export { CreateCommentControl } from "@/features/comments/components/CreateCommentControl";
+export { CommentFooter } from "@/features/comments/components/CommentFooter";
+export { RatingCommentMeter } from "@/features/comments/components/RatingCommentMeter";
+export { SelectCommentType } from "@/features/comments/components/SelectCommentType";
 export { CommentDetailsLink } from "@/features/comments/components/CommentDetailsLink";
 export {
   CommentListItem,

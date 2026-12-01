@@ -11,3 +11,9 @@ export const useModalContext = (): ModalContextValue => {
 
   return context;
 };
+
+/**
+ * Non-throwing variant for components that only use the modal as a fallback
+ * (for example, the inline reply composer rendered outside the modal host).
+ */
+export const useOptionalModalContext = () => useContext(ModalContext);

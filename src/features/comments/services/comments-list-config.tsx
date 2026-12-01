@@ -1,7 +1,7 @@
 import type { ListRendererConfig } from "@/components/list/listRendererConfig";
 import type { ListItem } from "@/components/list/ListTypes";
 import { CommentListItem } from "@/features/comments/components/CommentListItem";
-import { CreateCommentControl } from "@/features/comments/components/CreateCommentControl";
+import { CommentFooter } from "@/features/comments/components/CommentFooter";
 import {
   useGetCommunityCommentPage,
   useGetCurrentCommentPage,
@@ -29,7 +29,6 @@ const commentListConfig: ListRendererConfig<CommentResponse> = {
     getItemKey: (comment) => comment.commentId,
     gap: "md",
   },
-  controls: <CreateCommentControl />,
   loadingMessage: "Loading comment's data",
   search: {
     enabled: true,
@@ -46,6 +45,9 @@ const commentListConfig: ListRendererConfig<CommentResponse> = {
     },
     initialDirection: "desc",
   },
+  footer: ({ pagination, hasPages }) => (
+    <CommentFooter pagination={pagination} hasPages={hasPages} />
+  ),
 };
 
 export const getCommentListConfig = () => commentListConfig;
@@ -56,4 +58,6 @@ export const getCommunityCommentListConfig =
       ...commentListConfig,
       usePage: useGetCommunityCommentPage,
       item: commentCommunityListItem,
+      sort: undefined,
+      search: undefined
     });

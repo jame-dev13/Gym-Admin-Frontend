@@ -44,6 +44,24 @@ export type ListOptions<T> = Omit<
 >;
 
 /**
+ * Props handed to a `footer` render function so a domain footer can compose
+ * the list pagination with its own content (e.g. an inline comment bar).
+ */
+export type ListFooterRenderProps = {
+  /** Ready-to-render pagination, including its end-aligned wrapper. */
+  pagination: ReactNode;
+  hasPages: boolean;
+};
+
+/**
+ * A static footer node, or a render function that receives the pagination
+ * node and decides where to place it.
+ */
+export type ListFooter =
+  | ReactNode
+  | ((props: ListFooterRenderProps) => ReactNode);
+
+/**
  * The list analogue of `TableRowActionsProps`.
  *
  * Unlike table rows, list items do not need to be `Identifiable`: the caller
@@ -86,4 +104,5 @@ export type ListLayoutProps<T> = {
   disabled?: boolean;
   className?: string;
   list?: ListOptions<T>;
+  footer?: ListFooter;
 };

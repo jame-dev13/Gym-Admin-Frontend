@@ -1,88 +1,152 @@
 import { CommandBtn, SubmitBtn } from "@/components/buttons/Buttons";
 import { AppForm } from "@/components/form/AppForm";
 import { Fieldset } from "@/components/form/Fieldset";
-import { CheckboxInput } from "@/components/input/CheckboxInput";
-import { Select } from "@/components/input/Select";
-import { Rating } from "@/components/rating/Rating";
-import { useModalContext } from "@/context/useModalContext";
+import { CommentTextArea } from "@/features/comments/components/CommentTextArea";
+import { RatingCommentMeter } from "@/features/comments/components/RatingCommentMeter";
+import { SelectCommentType } from "@/features/comments/components/SelectCommentType";
 import { useCreateCurrentCommentHandler } from "@/features/comments/hooks/handlers/useCreateCurrentCommentHandler";
-import { COMMENT_TYPE_OPTIONS } from "@/features/comments/services/comment-form-config";
 import { ArrowLeft, MessageSquarePlus } from "lucide-react";
-import { useState, type FC } from "react";
+import type { FC } from "react";
 
-export const CreateCurrentCommentForm: FC = () => {
-  const { closeModal } = useModalContext();
-  const { submit, error, isPending } = useCreateCurrentCommentHandler();
-  const [rate, setRate] = useState<number>(0);
-  const [isNotRated, setIsNotRated] = useState(false);
+export type CreateCurrentCommentFormProps = {
+  onCancel?: () => void;
+  variant?: "modal" | "inline";
+  formId?: string;
+  className?: string;
+};
+
+export const CreateCurrentCommentForm: FC<CreateCurrentCommentFormProps> = ({
+  onCancel,
+  variant = "modal",
+  formId = "create-current-comment-form",
+  className = "",
+}) => {
+  const { submit, error, isPending } = useCreateCurrentCommentHandler(onCancel);
+
+  const isInline = variant === "inline";
 
   return (
-    <AppForm noValidate={true} onSubmit={submit}>
-      <Fieldset legend={"New comment"}>
-        <label
-          htmlFor={"create-current-comment-body"}
-          className={"flex w-full flex-col gap-2 font-serif"}
-        >
-          <span className={"text-sm font-medium text-text-secondary"}>
-            Comment
-          </span>
-          <textarea
-            id={"create-current-comment-body"}
-            name={"comment"}
-            rows={4}
-            required={true}
-            className={
-              "w-full resize-y rounded-lg border border-border bg-transparent px-3 py-2 text-sm tracking-wide text-text-primary outline-none transition-colors focus:border-accent focus:ring-0"
-            }
+    <AppForm id={formId} noValidate onSubmit={submit} className={className}>
+      {isInline ? (
+        <fieldset className="flex w-full min-w-0 flex-col gap-3">
+          <legend className="sr-only">New comment</legend>
+
+          <CommentTextArea id={`${formId}-comment`} rows={2} />
+
+          {/* One toolbar keeps the composer short: metadata on the left,
+              actions on the right, stacking only on narrow screens. */}
+          <div className="flex min-w-0 flex-col gap-3 tab:flex-row tab:flex-wrap tab:items-end">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end">
+              <SelectCommentType
+                className="min-w-0 sm:w-40 sm:shrink-0"
+                disabled={isPending}
+              />
+              <RatingCommentMeter
+                className="min-w-0 sm:w-64 sm:shrink-0"
+                disabled={isPending}
+              />
+            </div>
+
+            <CommentFormActions
+              onCancel={onCancel}
+              isPending={isPending}
+              isInline
+              className="tab:ml-auto"
+            />
+          </div>
+
+          <CommentFormError error={error?.message} />
+        </fieldset>
+      ) : (
+        <>
+          <fieldset className="w-full">
+            <Fieldset legend="New comment">
+              <CommentFormFields formId={formId} isPending={isPending} />
+            </Fieldset>
+          </fieldset>
+
+          <CommentFormError error={error?.message} />
+
+          <CommentFormActions
+            onCancel={onCancel}
+            isPending={isPending}
+            isInline={false}
           />
-        </label>
-        <Select
-          label={"Type"}
-          name={"commentType"}
-          options={COMMENT_TYPE_OPTIONS}
-          required={true}
-          aria-label={"Comment type selector."}
-        />
-        <div className={"flex w-full flex-col gap-2"}>
-          <span className={"text-sm font-medium text-text-secondary"}>
-            Rating
-          </span>
-          <Rating
-            value={rate}
-            onChange={setRate}
-            disabled={isNotRated}
-            name={"rate"}
-            label={"Comment rating"}
-            size={"md"}
-          />
-          <CheckboxInput
-            label={"Not rated"}
-            name={"notRated"}
-            checked={isNotRated}
-            onChange={(event) => setIsNotRated(event.currentTarget.checked)}
-            description={"Leave this comment without a rating."}
-          />
-        </div>
-        {error && (
-          <p className={"text-sm text-danger"} aria-live={"polite"}>
-            {error.message}
-          </p>
-        )}
-      </Fieldset>
-      <footer className={"inline-flex w-full justify-end gap-2"}>
-        <CommandBtn Icon={ArrowLeft} onClick={closeModal} disabled={isPending}>
-          Cancel
-        </CommandBtn>
-        <SubmitBtn
-          Icon={MessageSquarePlus}
-          isPending={isPending}
-          disabled={isPending}
-          pendingLabel={"Creating..."}
-          aria-label={"Comment create form submit button"}
-        >
-          Create comment
-        </SubmitBtn>
-      </footer>
+        </>
+      )}
     </AppForm>
+  );
+};
+
+type CommentFormFieldsProps = {
+  formId: string;
+  isPending: boolean;
+};
+
+const CommentFormFields: FC<CommentFormFieldsProps> = ({
+  formId,
+  isPending,
+}) => {
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <CommentTextArea id={`${formId}-comment`} rows={4} />
+
+      <div className="flex flex-col gap-3">
+        <SelectCommentType disabled={isPending} />
+        <RatingCommentMeter disabled={isPending} />
+      </div>
+    </div>
+  );
+};
+
+type CommentFormActionsProps = {
+  onCancel?: () => void;
+  isPending: boolean;
+  isInline: boolean;
+  className?: string;
+};
+
+const CommentFormActions: FC<CommentFormActionsProps> = ({
+  onCancel,
+  isPending,
+  isInline,
+  className = "",
+}) => {
+  return (
+    <footer
+      className={[
+        "flex w-full flex-wrap items-center justify-end gap-2",
+        isInline ? "tab:w-auto" : "",
+        className,
+      ].join(" ")}
+    >
+      <CommandBtn Icon={ArrowLeft} onClick={onCancel} disabled={isPending}>
+        Cancel
+      </CommandBtn>
+
+      <SubmitBtn
+        Icon={MessageSquarePlus}
+        isPending={isPending}
+        disabled={isPending}
+        pendingLabel="Creating..."
+        aria-label="Comment create form submit button"
+      >
+        Create comment
+      </SubmitBtn>
+    </footer>
+  );
+};
+
+type CommentFormErrorProps = {
+  error?: string;
+};
+
+const CommentFormError: FC<CommentFormErrorProps> = ({ error }) => {
+  if (!error) return null;
+
+  return (
+    <p className="text-sm text-danger" aria-live="polite">
+      {error}
+    </p>
   );
 };

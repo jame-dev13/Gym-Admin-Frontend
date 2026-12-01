@@ -1,11 +1,9 @@
-import { useModalContext } from "@/context/useModalContext";
 import { useCreateCurrentComment } from "@/features/comments/hooks/api/useMutateCurrentComments";
 import type { CommentRequest } from "@/features/comments/types";
 import { useMutationHandler } from "@/hooks/useMutationHandler";
 import { useToastFactory } from "@/hooks/useToastFactory";
 
-export const useCreateCurrentCommentHandler = () => {
-  const { closeModal } = useModalContext();
+export const useCreateCurrentCommentHandler = (onCancel?: () => void) => {
   const { showSuccess, showError } = useToastFactory();
 
   return useMutationHandler({
@@ -24,7 +22,7 @@ export const useCreateCurrentCommentHandler = () => {
     resultHandlers: {
       onSuccess: () => showSuccess("Comment created with success."),
       onError: (err) => showError(`Cannot create comment: ${err?.message}`),
-      onSettled: closeModal,
+      onSettled: () => onCancel?.(),
     },
   });
 };

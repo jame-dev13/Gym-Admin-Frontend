@@ -1,16 +1,66 @@
-import { Badge } from "@/components/badge/Badge";
+import { Pencil, ShieldCheck, UserRound } from "lucide-react";
 import { CommandBtn } from "@/components/buttons/Buttons";
 import { SectionCard } from "@/features/current/components/SectionCard";
-import type { SectionCardField } from "@/features/current/components/SectionCardTypes";
 import { useFetchCurrentUserInfo } from "@/features/current/hooks/useFetchCurrent";
 import type { CurrentUserResponse } from "@/features/current/types";
-import { Pencil, UserRound } from "lucide-react";
-import { useMemo } from "react";
 
 export type CurrentUserSectionCardProps = Readonly<{
   onEdit?: (user: CurrentUserResponse) => void;
   className?: string;
 }>;
+
+const getInitial = (user?: CurrentUserResponse | null) => {
+  const source = (user?.name ?? "").trim() || (user?.email ?? "").trim();
+  return source.charAt(0).toUpperCase() || "?";
+};
+
+const CurrentUserSummary = ({ user }: { user: CurrentUserResponse }) => {
+  const roles = user?.roles ?? [];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-14 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-xl font-semibold text-accent"
+        >
+          {getInitial(user)}
+        </span>
+
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold tracking-tight text-text-primary">
+            {user?.name?.trim() || "Unnamed account"}
+          </p>
+          <p className="truncate text-sm text-text-secondary">
+            {user?.email?.trim() || "No email available"}
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-tertiary">
+          <ShieldCheck size={13} aria-hidden="true" />
+          Roles
+        </p>
+
+        {roles.length > 0 ? (
+          <ul aria-label="Assigned roles" className="mt-2 flex flex-wrap gap-2">
+            {roles.map((role, index) => (
+              <li
+                key={role ?? index}
+                className="rounded-md border border-border bg-surface-over px-2.5 py-1 text-xs font-medium text-text-secondary"
+              >
+                {role || "Unnamed role"}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-text-secondary">No roles assigned</p>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export const CurrentUserSectionCard = ({
   onEdit,
@@ -18,51 +68,16 @@ export const CurrentUserSectionCard = ({
 }: CurrentUserSectionCardProps) => {
   const { data, error, isLoading } = useFetchCurrentUserInfo(true);
   const user = data?.data;
-
-  const fields = useMemo<ReadonlyArray<SectionCardField>>(() => {
-    if (!user) return [];
-
-    const roles =
-      user.roles.length > 0 ? (
-        <span className="flex flex-wrap gap-1.5">
-          {user.roles.map((role) => (
-            <Badge key={role} variant="indigo" leading="dot">
-              {role}
-            </Badge>
-          ))}
-        </span>
-      ) : undefined;
-
-    return [
-      {
-        key: "name",
-        label: "Name",
-        value: user.name,
-        emptyValue: "Not available",
-      },
-      {
-        key: "email",
-        label: "Email",
-        value: user.email,
-        emptyValue: "Not available",
-      },
-      {
-        key: "roles",
-        label: "Roles",
-        value: roles,
-        emptyValue: "No roles assigned",
-      },
-    ];
-  }, [user]);
+  const errorMessage =
+    error?.message || "Could not load your profile information.";
 
   return (
     <SectionCard
       title="Personal information"
-      description="Your profile details and the roles granted to this account."
+      description="Your account identity and the access granted to it."
       Icon={UserRound}
-      fields={fields}
       isLoading={isLoading}
-      errorMessage={!user && error ? error.message : null}
+      errorMessage={!user && error ? errorMessage : null}
       emptyMessage="No personal information available."
       className={className}
       actions={
@@ -77,7 +92,9 @@ export const CurrentUserSectionCard = ({
           </CommandBtn>
         ) : undefined
       }
-    />
+    >
+      {user && <CurrentUserSummary user={user} />}
+    </SectionCard>
   );
 };
 

@@ -7,7 +7,9 @@ export type NotificationInfoSectionProps = {
   notification: NotificationConfigResponse;
 };
 
-const formatNotificationDate = (value: string) => {
+const formatNotificationDate = (value?: string | null) => {
+  if (!value) return "Not scheduled yet";
+
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return value;
@@ -20,8 +22,10 @@ const formatNotificationDate = (value: string) => {
 
 export const NotificationInfoSection = memo(
   ({ notification }: NotificationInfoSectionProps) => {
-    const { rangeDaysNotification, nextNotificationDate } = notification;
+    const rangeDaysNotification = notification?.rangeDaysNotification ?? 0;
+    const nextNotificationDate = notification?.nextNotificationDate ?? "";
     const dayLabel = rangeDaysNotification === 1 ? "day" : "days";
+    const scheduledAt = formatNotificationDate(nextNotificationDate);
 
     return (
       <SectionCard
@@ -59,8 +63,8 @@ export const NotificationInfoSection = memo(
                 Next reminder
               </dt>
               <dd className="truncate text-sm font-semibold text-text-primary">
-                <time dateTime={nextNotificationDate}>
-                  {formatNotificationDate(nextNotificationDate)}
+                <time dateTime={nextNotificationDate || undefined}>
+                  {scheduledAt}
                 </time>
               </dd>
             </div>

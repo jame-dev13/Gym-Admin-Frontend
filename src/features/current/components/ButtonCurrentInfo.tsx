@@ -11,7 +11,10 @@ const ButtonCurrentInfo = ({
   const { data, error, isLoading } = useFetchCurrentOverviewInfo(true);
   const nav = useNavigate();
 
-  const { username, email } = data?.data ?? { username: "-", email: "-" };
+  const username = data?.data?.username?.trim() || "-";
+  const email = data?.data?.email?.trim() || "-";
+  const errorMessage =
+    error?.message || "Could not load your session information.";
 
   if (isLoading)
     return (
@@ -38,9 +41,9 @@ const ButtonCurrentInfo = ({
         <p
           className={"truncate text-danger-emphasis danger"}
           aria-live={"polite"}
-          title={error.message}
+          title={errorMessage}
         >
-          {error.message}
+          {errorMessage}
         </p>
       </div>
     );

@@ -33,9 +33,7 @@ export const SubscriberEvolutionCard = ({ year }: EvolutionCardProps) => {
 
   const hasData = chartData.length > 0;
   const errorMessage =
-    !hasData && !isPending
-      ? resolveEvolutionError(error, ERROR_MESSAGE)
-      : null;
+    !hasData && !isPending ? resolveEvolutionError(error, ERROR_MESSAGE) : null;
 
   return (
     <EvolutionChartCard
@@ -71,9 +69,7 @@ export const SubscriberEvolutionCard = ({ year }: EvolutionCardProps) => {
       isRefetching={isRefetching}
       errorMessage={errorMessage}
       emptyMessage="No subscriber movement recorded for this year."
-      onRefetch={async () => {
-        void await refetch();
-      }}
+      onRefetch={async () => await refetch()}
     />
   );
 };

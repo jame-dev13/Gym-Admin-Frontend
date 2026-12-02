@@ -1,11 +1,9 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { usePopoverPosition } from "@/hooks/usePopoverPosition";
 import type { DropdownOption } from "@/types/SharedTypes";
-import type {
-  DropdownPlacement,
-  DropdownProps,
-  DropdownSize,
-} from "./DropdownTypes";
+import type { DropdownProps, DropdownSize } from "./DropdownTypes";
 import "./Dropdown.css";
 
 const sizeTriggerClasses: Record<DropdownSize, string> = {
@@ -16,11 +14,6 @@ const sizeTriggerClasses: Record<DropdownSize, string> = {
 const sizeItemClasses: Record<DropdownSize, string> = {
   sm: "px-3 py-1.5 text-xs",
   md: "px-3 py-2 text-sm",
-};
-
-const placementClasses: Record<DropdownPlacement, string> = {
-  "bottom-start": "left-0",
-  "bottom-end": "right-0",
 };
 
 function firstEnabledIndex(options: DropdownOption[]): number {
@@ -73,13 +66,20 @@ export const Dropdown = ({
   const triggerId = useId();
   const menuId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [activeIndex, setActiveIndex] = useState(() =>
     firstEnabledIndex(options),
+  );
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+
+  const coordinates = usePopoverPosition(
+    isOpen ? anchor : null,
+    panel,
+    placement === "bottom-end" ? "end" : "start",
   );
 
   const selectedValue = value ?? internalValue;
@@ -96,7 +96,7 @@ export const Dropdown = ({
   const closeMenu = (refocusTrigger: boolean) => {
     setIsOpen(false);
     if (refocusTrigger) {
-      triggerRef.current?.focus();
+      anchor?.focus();
     }
   };
 
@@ -111,11 +111,13 @@ export const Dropdown = ({
     closeMenu(true);
   };
 
+  const isPositioned = panel !== null && coordinates !== null;
+
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && isPositioned) {
       itemRefs.current[activeIndex]?.focus();
     }
-  }, [isOpen, activeIndex]);
+  }, [isOpen, isPositioned, activeIndex]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -123,12 +125,14 @@ export const Dropdown = ({
     }
 
     const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
       if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target as Node)
+        wrapperRef.current?.contains(target) ||
+        panel?.contains(target)
       ) {
-        setIsOpen(false);
+        return;
       }
+      setIsOpen(false);
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -136,7 +140,7 @@ export const Dropdown = ({
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [isOpen]);
+  }, [isOpen, panel]);
 
   const handleTriggerKeyDown = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -177,7 +181,7 @@ export const Dropdown = ({
   return (
     <div ref={wrapperRef} className={`relative inline-block ${className}`}>
       <button
-        ref={triggerRef}
+        ref={setAnchor}
         type="button"
         id={triggerId}
         aria-label={ariaLabel}
@@ -210,64 +214,73 @@ export const Dropdown = ({
         />
       </button>
 
-      {isOpen && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-labelledby={triggerId}
-          onKeyDown={handleMenuKeyDown}
-          className={`dropdown-panel absolute top-full z-50 mt-2 min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-border bg-surface-raised p-1.5 shadow-xl animate-fade-in-scale ${placementClasses[placement]}`}
-        >
-          {options.map((option, index) => {
-            const isSelected = option.value === selectedValue;
-            const OptionIcon = option.Icon;
-            return (
-              <button
-                key={option.value}
-                ref={(element) => {
-                  itemRefs.current[index] = element;
-                }}
-                type="button"
-                role="menuitemradio"
-                aria-checked={isSelected}
-                disabled={option.disabled}
-                tabIndex={-1}
-                onClick={() => selectOption(option)}
-                style={{ animationDelay: `${Math.min(index * 25, 200)}ms` }}
-                className={`dropdown-item group flex w-full items-start gap-2.5 rounded-xl text-left transition-all duration-150 hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 ${sizeItemClasses[size]} ${
-                  isSelected
-                    ? "bg-surface-over text-text-primary"
-                    : "text-text-primary hover:bg-surface-over"
-                }`}
-              >
-                {OptionIcon && (
-                  <OptionIcon
-                    size={16}
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-text-secondary transition-colors duration-150 group-hover:text-accent"
-                  />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">
-                    {option.label}
-                  </span>
-                  {option.description && (
-                    <span className="block truncate text-xs text-text-secondary">
-                      {option.description}
-                    </span>
+      {isOpen &&
+        createPortal(
+          <div
+            ref={setPanel}
+            id={menuId}
+            role="menu"
+            aria-labelledby={triggerId}
+            onKeyDown={handleMenuKeyDown}
+            style={{
+              position: "fixed",
+              top: coordinates?.top ?? 0,
+              left: coordinates?.left ?? 0,
+              visibility: isPositioned ? "visible" : "hidden",
+            }}
+            className="dropdown-panel z-50 min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface-raised p-1.5 shadow-xl animate-fade-in-scale"
+          >
+            {options.map((option, index) => {
+              const isSelected = option.value === selectedValue;
+              const OptionIcon = option.Icon;
+              return (
+                <button
+                  key={option.value}
+                  ref={(element) => {
+                    itemRefs.current[index] = element;
+                  }}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={isSelected}
+                  disabled={option.disabled}
+                  tabIndex={-1}
+                  onClick={() => selectOption(option)}
+                  style={{ animationDelay: `${Math.min(index * 25, 200)}ms` }}
+                  className={`dropdown-item group flex w-full items-start gap-2.5 rounded-xl text-left transition-all duration-150 hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 ${sizeItemClasses[size]} ${
+                    isSelected
+                      ? "bg-surface-over text-text-primary"
+                      : "text-text-primary hover:bg-surface-over"
+                  }`}
+                >
+                  {OptionIcon && (
+                    <OptionIcon
+                      size={16}
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-text-secondary transition-colors duration-150 group-hover:text-accent"
+                    />
                   )}
-                </span>
-                {isSelected && (
-                  <Check
-                    size={16}
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-accent animate-fade-in-scale"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">
+                      {option.label}
+                    </span>
+                    {option.description && (
+                      <span className="block truncate text-xs text-text-secondary">
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  {isSelected && (
+                    <Check
+                      size={16}
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-accent animate-fade-in-scale"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
       )}
     </div>
   );

@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   MessageSquareText,
   MessagesSquare,
-  ReceiptText,
   ScrollText,
   Settings,
   Wallet,
@@ -15,11 +14,6 @@ export const HOME_SECTIONS: SidebarSection[] = [
     label: "Overview",
     links: [
       { to: "/home", label: "Overview", Icon: LayoutDashboard },
-      {
-        to: "/home/overview/billing",
-        label: "Billing",
-        Icon: ReceiptText,
-      },
     ],
   },
   {

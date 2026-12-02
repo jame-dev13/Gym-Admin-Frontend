@@ -30,12 +30,6 @@ const NotificationPreferencesPanel = lazy(() =>
 
 export const homePanelRoutes: HomePanelRoute[] = [
   {
-    path: "overview/billing",
-    title: "Billing",
-    description:
-      "Review your billing history and keep track of every charge tied to your membership.",
-  },
-  {
     path: "my/subscription",
     title: "Subscription overview",
     description:

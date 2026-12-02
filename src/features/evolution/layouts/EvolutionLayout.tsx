@@ -1,4 +1,4 @@
-import { Activity, TrendingUp } from "lucide-react";
+import { Activity } from "lucide-react";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Select } from "@/components/input/Select";
 import { Navbar } from "@/components/navbar/Navbar";
@@ -25,8 +25,9 @@ const SubscriberEvolutionCard = lazy(() =>
   ),
 );
 
+const currentYear = new Date().getFullYear();
+
 export const EvolutionLayout = () => {
-  const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
 
   const yearOptions = useMemo(
@@ -35,7 +36,7 @@ export const EvolutionLayout = () => {
         label: String(year),
         value: String(year),
       })),
-    [currentYear],
+    [],
   );
 
   const handleYearChange = (value: string) => {
@@ -56,23 +57,6 @@ export const EvolutionLayout = () => {
         aria-labelledby="evolution-overview-heading"
         className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between"
       >
-        <div className="flex flex-col gap-2">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
-            <TrendingUp size={14} aria-hidden="true" />
-            Growth metrics
-          </span>
-          <h1
-            id="evolution-overview-heading"
-            className="text-3xl font-bold tracking-tight text-text-primary"
-          >
-            Evolution overview
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
-            Follow how customers, subscribers, and billed revenue evolved month
-            by month across the selected year.
-          </p>
-        </div>
-
         <div className="w-full max-w-44 shrink-0">
           <Select
             label="Year"

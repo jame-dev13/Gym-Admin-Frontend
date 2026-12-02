@@ -60,9 +60,7 @@ export const BillingEvolutionCard = ({ year }: EvolutionCardProps) => {
       errorMessage={errorMessage}
       emptyMessage="No billing records available for this year."
       tooltipVariant="money"
-      onRefetch={async () => {
-        void (await refetch());
-      }}
+      onRefetch={async () => await refetch()}
     />
   );
 };

@@ -69,9 +69,7 @@ export const CustomerEvolutionCard = ({ year }: EvolutionCardProps) => {
       isRefetching={isRefetching}
       errorMessage={errorMessage}
       emptyMessage="No customer movement recorded for this year."
-      onRefetch={async () => {
-        void (await refetch());
-      }}
+      onRefetch={async () => await refetch()}
     />
   );
 };

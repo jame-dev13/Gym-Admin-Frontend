@@ -2,7 +2,6 @@ import { getCommentReplyQueryKeys } from "@/features/comments/services/comment-r
 import { getCommentQueryKeys } from "@/features/comments/services/comments-query-key";
 import type {
   CommentResponse,
-  CommunityCommentResponse,
   ReplyResponse,
 } from "@/features/comments/types";
 import { usePageFetchMapping, useSliceFetchMapping } from "@/hooks/useClientFetcher";
@@ -32,7 +31,7 @@ export const useGetCommentReplySlice = (
   });
 
 export const useGetCommunityCommentPage = (params?: Record<string, unknown>) =>
-  usePageFetchMapping<CommunityCommentResponse>({
+  usePageFetchMapping<CommentResponse>({
     uri: BASE_URI_COMMUNITY,
     queryKey: [...current.page(params), "community"],
     params,

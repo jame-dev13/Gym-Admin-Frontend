@@ -10,21 +10,12 @@ import {
   formatCommentRate,
   formatCommentType,
 } from "@/features/comments/services/comment-presentation";
-import type {
-  CommentResponse,
-  CommunityCommentResponse,
-} from "@/features/comments/types";
+import type { CommentResponse } from "@/features/comments/types";
 import { CalendarClock, PencilLine } from "lucide-react";
 
-export type CommentListItemProps =
-  | {
-      kind: "current";
-      comment: CommentResponse;
-    }
-  | {
-      kind: "community";
-      comment: CommunityCommentResponse;
-    };
+export type CommentListItemProps = {
+  comment: CommentResponse;
+};
 
 export const CommentListItem = ({ comment }: CommentListItemProps) => {
   const createdAt = formatCommentDate(comment.createdAt);
@@ -80,10 +71,9 @@ export const CommentListItem = ({ comment }: CommentListItemProps) => {
               label={`Rating: ${formatCommentRate(comment.rate)} out of 5`}
             />
           )}
-          <CommentListActionRows row={comment} />
+          {comment.isOwner && <CommentListActionRows row={comment} />}
         </div>
       </header>
-
 
       <p className="whitespace-pre-line wrap-break text-sm leading-relaxed text-text-primary">
         {comment.comment || "—"}

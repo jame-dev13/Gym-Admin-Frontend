@@ -34,7 +34,7 @@ export const EditCurrentCommentForm: FC<EditCurrentCommentFormProps> = ({
         >
           <span className={"text-sm font-medium text-text-secondary"}>
             Comment
-          </span>
+          </span>       
           <textarea
             id={"edit-current-comment-body"}
             name={"comment"}

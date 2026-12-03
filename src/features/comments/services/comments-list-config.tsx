@@ -6,17 +6,10 @@ import {
   useGetCommunityCommentPage,
   useGetCurrentCommentPage,
 } from "@/features/comments/hooks/api/useFetchCurrentComments";
-import type {
-  CommentResponse,
-  CommunityCommentResponse,
-} from "@/features/comments/types";
+import type { CommentResponse } from "@/features/comments/types";
 
 const commentCurrentListItem: ListItem<CommentResponse> = {
-  render: (comment) => <CommentListItem comment={comment} kind={"current"} />,
-};
-
-const commentCommunityListItem: ListItem<CommunityCommentResponse> = {
-  render: (comment) => <CommentListItem comment={comment} kind={"community"} />,
+  render: (comment) => <CommentListItem comment={comment} />,
 };
 
 const commentListConfig: ListRendererConfig<CommentResponse> = {
@@ -52,12 +45,10 @@ const commentListConfig: ListRendererConfig<CommentResponse> = {
 
 export const getCommentListConfig = () => commentListConfig;
 
-export const getCommunityCommentListConfig =
-  (): ListRendererConfig<CommunityCommentResponse> =>
-    Object.seal({
-      ...commentListConfig,
-      usePage: useGetCommunityCommentPage,
-      item: commentCommunityListItem,
-      sort: undefined,
-      search: undefined
-    });
+export const getCommunityCommentListConfig = () =>
+  Object.seal({
+    ...commentListConfig,
+    usePage: useGetCommunityCommentPage,
+    sort: undefined,
+    search: undefined,
+  });

@@ -21,15 +21,8 @@ const LazyDeleteCurrentCommentDialog = lazy(() =>
   ),
 );
 
-const belongsToCurrentUser = (comment: CommentRow): boolean =>
-  !("isOwner" in comment) || comment.isOwner;
-
 export const CommentListActionRows = ({ row }: { row: CommentRow }) => {
   const { isOpen: isModalOpen, openModal } = useModalContext();
-
-  if (!belongsToCurrentUser(row)) {
-    return null;
-  }
 
   const actions: RowAction<CommentRow>[] = [
     {

@@ -14,6 +14,7 @@ export type CommentResponse = Readonly<{
   createdAt: string;
   editedAt: string | null;
   hasReplies: boolean;
+  isOwner: boolean;
 }>;
 
 export type CommentRequest = Readonly<{
@@ -35,14 +36,10 @@ export type ReplyRequest = Readonly<{
   comment: string;
 }>
 
-export type CommunityCommentResponse = Readonly<
-  CommentResponse & { isOwner: boolean }
->;
-
 /**
  * Any comment rendered by the list layer, regardless of whether it belongs to
  * the current user (current domain) or to the community feed.
  */
-export type CommentRow = CommentResponse | CommunityCommentResponse;
+export type CommentRow = CommentResponse;
 
 export type CommentTableRow<T = CommentRow> = T & Identifiable;

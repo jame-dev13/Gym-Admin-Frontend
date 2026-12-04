@@ -1,4 +1,3 @@
-import type { BadgeVariant } from "@/components/badge/BadgeTypes";
 import {
   TableField,
   TableFieldGroup,
@@ -62,14 +61,6 @@ const STATUS_LABEL: Record<BackupStatus, string> = {
   RESTORED_FAIL: "Restore failed",
 };
 
-const STATUS_VARIANT: Record<BackupStatus, BadgeVariant> = {
-  SUCCESS: "emerald",
-  FAILURE: "rose",
-  PROGRESS: "amber",
-  RESTORED: "blue",
-  RESTORED_FAIL: "purple",
-};
-
 const STATUS_ICON: Record<BackupStatus, LucideIcon> = {
   SUCCESS: CircleCheck,
   FAILURE: CircleX,
@@ -93,21 +84,13 @@ const columns: Column<BackupResponse>[] = [
     header: "File",
     render: (_, { fileName, size }) => (
       <TableFieldGroup>
-        <TableField
-          icon={FileText}
-          label="File name"
-          title={`Backup file: ${fileName}`}
-          badge="blue"
-          mono
-        >
+        <TableField icon={FileText} label="File name" title={fileName}>
           {fileName}
         </TableField>
         <TableField
           icon={Database}
           label="Size"
           title={`Backup size: ${size} bytes`}
-          badge="emerald"
-          mono
         >
           {formatFileSize(size)}
         </TableField>
@@ -124,8 +107,6 @@ const columns: Column<BackupResponse>[] = [
           icon={STATUS_ICON[backupStatus]}
           label="Status"
           title={`Backup status: ${backupStatus}`}
-          badge={STATUS_VARIANT[backupStatus]}
-          leading="none"
           indicator={STATUS_INDICATOR[backupStatus]}
         >
           {STATUS_LABEL[backupStatus]}
@@ -142,13 +123,7 @@ const columns: Column<BackupResponse>[] = [
     header: "Created by",
     render: (_, { createdBy }) => (
       <TableFieldGroup>
-        <TableField
-          icon={UserCheck}
-          label="Created by"
-          title={`Created by: ${createdBy}`}
-          badge="indigo"
-          leading="initial"
-        >
+        <TableField icon={UserCheck} label="Created by" title={createdBy}>
           {createdBy}
         </TableField>
       </TableFieldGroup>
@@ -181,11 +156,10 @@ const backupTableConfig: TableRendererConfig<BackupResponse> = {
     placeholder: "Search in backups....",
   },
   sort: {
-    properties: ["id", "fileName", "size", "backupStatus", "createdAt"],
-    initialSortBy: "createdAt",
+    properties: ["id", "size", "status", "instant"],
+    initialSortBy: "instant",
     labels: {
       id: "Id",
-      fileName: "File name",
       size: "Size",
       backupStatus: "Status",
       createdAt: "Created at",
@@ -196,42 +170,22 @@ const backupTableConfig: TableRendererConfig<BackupResponse> = {
 
 export const getBackupTableConfig = () => backupTableConfig;
 
-const backupRecycleTableConfig: TableRendererConfig<BackupResponse> = {
-  usePage: useGetPageBackupInactive,
-  columns: Object.seal(
-    columns.map((col) => ({
-      ...col,
-      renderActions: (row: BackupResponse) => (
-        <BackupRecycleRowActions backup={row} />
-      ),
-    })),
-  ),
-  title: "Recycle Backups",
-  tableOptions: {
-    "aria-label": "Backup's recycle data Table",
-    cardTitleKey: "fileName",
-    emptyMessage: "Backups not found..",
-    size: "sm",
-    striped: true,
-    responsive: "cards",
-  },
-  loadingMessage: "Loading backup's data...",
-  search: {
-    enabled: true,
-    placeholder: "Search in backups....",
-  },
-  sort: {
-    properties: ["id", "fileName", "size", "backupStatus", "createdAt"],
-    initialSortBy: "createdAt",
-    labels: {
-      id: "Id",
-      fileName: "File name",
-      size: "Size",
-      backupStatus: "Status",
-      createdAt: "Created at",
+export const getBackupRecycleTableConfig = () =>
+  Object.seal({
+    ...backupTableConfig,
+    usePage: useGetPageBackupInactive,
+    columns: Object.seal(
+      columns.map((col) => ({
+        ...col,
+        renderActions: (row: BackupResponse) => (
+          <BackupRecycleRowActions backup={row} />
+        ),
+      })),
+    ),
+    title: "Recycle Backups",
+    controls: null,
+    tableOptions: {
+      ...backupTableConfig.tableOptions,
+      "aria-label": "Backup's recycle data Table",
     },
-    initialDirection: "desc",
-  },
-};
-
-export const getBackupRecycleTableConfig = () => backupRecycleTableConfig;
+  });

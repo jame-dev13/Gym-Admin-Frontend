@@ -2,10 +2,11 @@ import { Dumbbell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LogoutBtn } from "@/components/buttons/LogoutBtn";
 import { Sidebar } from "@/components/sidebar/Sidebar";
-import { useSelectionContext } from "@/context/useSelectionContext";
+import type { SidebarVariant } from "@/components/sidebar/SidebarTypes";
 import { ADMINISTRATION_SECTIONS } from "@/features/administration/services/AdministrationSections";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useMemo } from "react";
 import { ButtonCurrentInfoSkeleton } from "@/features/current/components/ButtonCurrentInfoSkeleton";
+import { useDrawerContext } from "@/context/useDrawerContext";
 
 const brand = (
   <Link
@@ -33,24 +34,41 @@ const LazyBtnCurrentInfo = lazy(
   () => import("@/features/current/components/ButtonCurrentInfo"),
 );
 
-export const AdministrationSidebar = () => {
-  const { clearSelection } = useSelectionContext();
+type AdministrationSidebarProps = {
+  variant?: SidebarVariant;
+};
+
+export const AdministrationSidebar = ({
+  variant = "inline",
+}: AdministrationSidebarProps) => {
+  const { closeDrawer } = useDrawerContext();
+  const isDrawer = variant === "drawer";
+
+  const handleOnNavigate = useCallback(() => {
+    closeDrawer();
+  }, [closeDrawer]);
+
+  const footer = useMemo(
+    () => (
+      <article className={isDrawer ? "grid gap-2" : "grid gap-2 max-tab:flex"}>
+        <Suspense fallback={<ButtonCurrentInfoSkeleton />}>
+          <LazyBtnCurrentInfo />
+        </Suspense>
+        <LogoutBtn className="w-full" />
+      </article>
+    ),
+    [isDrawer],
+  );
 
   return (
     <Sidebar
       aria-label="Sidebar"
+      variant={variant}
       brand={brand}
       collapsedBrand={collapsedBrand}
       sections={ADMINISTRATION_SECTIONS}
-      footer={
-        <article className={`tab:grid gap-2 max-tab:flex`}>
-          <Suspense fallback={<ButtonCurrentInfoSkeleton />}>
-            <LazyBtnCurrentInfo />
-          </Suspense>
-          <LogoutBtn className="w-full" />
-        </article>
-      }
-      onNavigate={clearSelection}
+      footer={footer}
+      onNavigate={handleOnNavigate}
     />
   );
 };

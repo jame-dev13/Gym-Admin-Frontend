@@ -9,6 +9,7 @@ import {
 } from "@/features/auth/components/shared";
 import { getRegisterFormConfig } from "@/features/auth/services/register";
 import { UserPlus } from "lucide-react";
+import { Link } from "react-router-dom";
 import { AppForm } from "@/components/form/AppForm";
 import { Fieldset } from "@/components/form/Fieldset";
 import { useHandleRegister } from "@/features/auth/hooks/register";
@@ -64,6 +65,24 @@ const RegisterForm = () => {
           Create account
         </SubmitBtn>
       </AppForm>
+
+      <p className="text-center text-xs leading-relaxed text-text-tertiary">
+        By creating an account, you agree to our{" "}
+        <Link
+          to="/legal/terms"
+          className="font-medium text-accent transition-colors hover:text-accent-emphasis hover:underline"
+        >
+          Terms and Conditions
+        </Link>{" "}
+        and{" "}
+        <Link
+          to="/legal/privacy"
+          className="font-medium text-accent transition-colors hover:text-accent-emphasis hover:underline"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       <SocialAuthButtons />
 

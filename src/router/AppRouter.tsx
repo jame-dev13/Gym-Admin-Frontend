@@ -2,6 +2,7 @@ import { getAdministrationRouter } from "@/features/administration/services/Admi
 import { administrationPanelRoutes } from "@/features/administration/services/AdministrationPanels";
 import { getAuthRouter } from "@/features/auth/services/AuthRouter";
 import { getLandingRouter } from "@/features/landing-page/services/LandingRouter";
+import { getLegalRouter } from "@/features/legal/services/LegalRouter";
 import { homePanelRoutes } from "@/features/home/services/HomePanels";
 import { getHomeRouter } from "@/features/home/services/HomeRouter";
 import { EntityDomainProvider } from "@/context/EntityDomainProvider";
@@ -24,6 +25,13 @@ const {
   Recovery,
 } = getAuthRouter();
 const { Landing } = getLandingRouter();
+const {
+  LegalLayout,
+  LegalIndex,
+  TermsAndConditions,
+  PrivacyPolicy,
+  CookieNotice,
+} = getLegalRouter();
 const { Administration, AdminOverview, AdministrationPanel } =
   getAdministrationRouter();
 const { HomeOverview, HomePanel } = getHomeRouter();
@@ -94,6 +102,12 @@ export const AppRouter = () => {
               />
             ),
           )}
+        </Route>
+        <Route path="/legal" element={<LegalLayout />} caseSensitive>
+          <Route index element={<LegalIndex />} />
+          <Route path="terms" element={<TermsAndConditions />} caseSensitive />
+          <Route path="privacy" element={<PrivacyPolicy />} caseSensitive />
+          <Route path="cookies" element={<CookieNotice />} caseSensitive />
         </Route>
         <Route path="/auth" caseSensitive>
           <Route index element={<AuthLayout />} />

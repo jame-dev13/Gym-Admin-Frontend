@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   MessageSquareText,
   ReceiptText,
+  Scale,
   ScrollText,
   Settings,
   Star,
@@ -115,6 +116,16 @@ export const ADMINISTRATION_SECTIONS: SidebarSection[] = [
         to: "/administration/settings",
         label: "Settings",
         Icon: Settings,
+      },
+    ],
+  },
+  {
+    label: "Legal",
+    links: [
+      {
+        to: "/legal",
+        label: "Legal center",
+        Icon: Scale,
       },
     ],
   },

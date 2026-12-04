@@ -9,6 +9,7 @@ const links: NavbarLink[] = [
   { href: `#${LANDING_SECTION_IDS.pricing}`, label: "Memberships" },
   { href: `#${LANDING_SECTION_IDS.testimonials}`, label: "Testimonials" },
   { href: `#${LANDING_SECTION_IDS.faq}`, label: "FAQ" },
+  { to: "/legal", label: "Legal" },
   { to: "/auth/register", label: "Join now" },
 ];
 

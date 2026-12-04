@@ -30,21 +30,3 @@ export const CtaSection = () => (
     </div>
   </section>
 );
-
-export const LandingFooter = () => (
-  <footer className="border-t border-border bg-surface-raised/40">
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-text-secondary">
-        © {new Date().getFullYear()} Gym Admin. All rights reserved.
-      </p>
-      <nav aria-label="Footer links" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        <Link to="/auth/login" className="text-text-secondary transition-colors hover:text-accent">
-          Log in
-        </Link>
-        <Link to="/auth/register" className="text-text-secondary transition-colors hover:text-accent">
-          Create account
-        </Link>
-      </nav>
-    </div>
-  </footer>
-);

@@ -14,9 +14,20 @@ export const useGetPageBackup = (params?: Record<string, unknown>) =>
     uri: BASE,
     queryKey: [...administration.page(params)],
     params,
+    options: {
+      refetchIntervalInBackground: true,
+      refetchInterval: (query) => {
+        const content = query?.state?.data?.content ?? [];
+
+        const hasBackupInProgress = content.some(
+          (backup) => backup.backupStatus === "PROGRESS",
+        );
+        return hasBackupInProgress ? 5_000 : false;
+      },
+    },
   });
 
-  export const useGetPageBackupInactive = (params?: Record<string, unknown>) =>
+export const useGetPageBackupInactive = (params?: Record<string, unknown>) =>
   usePageFetchMapping<BackupResponse>({
     uri: `${BASE}/inactive`,
     queryKey: [...administration.page(params), "inactive"],

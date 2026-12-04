@@ -18,7 +18,7 @@ type FetchMappingParams<T> = {
   queryKey: ReadonlyArray<unknown>;
   options?: Omit<
     UndefinedInitialDataOptions<FetchResponse<T>, ApiErrorResponse>,
-    "queryKey"
+    "queryKey" | "queryFn"
   >;
 };
 
@@ -36,14 +36,24 @@ export function useFetchMapping<T>(paramArgs: FetchMappingParams<T>) {
   });
 }
 
+type PageFetchMappingParams<T, R = T> = {
+  uri: string;
+  params?: Record<string, unknown>;
+  queryKey: ReadonlyArray<unknown>;
+  options?: Omit<
+    UndefinedInitialDataOptions<Page<T>, ApiErrorResponse>,
+    "queryKey" | "queryFn"
+  >;
+  select?: (data: Page<T>) => Page<R>;
+};
+
 export function usePageFetchMapping<T, R = T>({
   uri,
   params,
   queryKey,
-  select,
-}: Omit<FetchMappingParams<T>, "options"> & {
-  select?: (data: Page<T>) => Page<R>;
-}) {
+  select, 
+  options
+}: PageFetchMappingParams<T, R>) {
   return useQuery<Page<T>, ApiErrorResponse, Page<R>>({
     queryKey: [...queryKey, { ...params }],
     queryFn: async () => {
@@ -52,6 +62,7 @@ export function usePageFetchMapping<T, R = T>({
       });
       return { ...data };
     },
+    ...options,
     select,
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 5,

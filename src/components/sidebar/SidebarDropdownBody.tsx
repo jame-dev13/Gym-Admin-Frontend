@@ -37,7 +37,7 @@ export const SidebarDropdownBody: FC<{ sections: SidebarSection[] }> = ({
   return (
     <>
       {options.map((section, i) => (
-        <div key={section.label} className="mb-4">
+        <div key={section.label}>
           <Dropdown
             key={section.options[i].value}
             options={section.options}

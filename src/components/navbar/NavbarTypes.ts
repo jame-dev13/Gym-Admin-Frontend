@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import type { NavbarLink, NavbarPosition } from "@/types/SharedTypes";
 
 export interface NavbarProps {
+  controls?: {
+    enabled: boolean;
+    onOpenControls: () => void;
+  };
   links: NavbarLink[];
   brand?: ReactNode;
   actions?: ReactNode;
   position?: NavbarPosition;
-  /** Highlights the anchor link matching this href, for in-page navigation. */
   activeHref?: string;
   defaultOpen?: boolean;
   open?: boolean;

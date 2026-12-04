@@ -4,6 +4,7 @@ export { default as HomeOverview } from "./components/HomeOverview";
 export { default as HomeMembershipShowcase } from "./components/HomeMembershipShowcase";
 export { default as HomePanel } from "./components/HomePanel";
 export { HomeSidebar } from "./components/HomeSidebar";
+export { HomeNavbar } from "./components/HomeNavbar";
 export { HomeSettingsNavbar } from "./components/HomeSettingsNavbar";
 export { HomeFooter } from "./components/HomeFooter";
 export { HOME_SECTIONS } from "./services/HomeSections";

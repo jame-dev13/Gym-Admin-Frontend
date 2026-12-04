@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useId, useRef, useState, type FC } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { NavLink } from "react-router-dom";
 import { BurgerBtn } from "@/components/buttons/Buttons";
 import type { NavbarProps } from "./NavbarTypes";
 import type { NavbarLink, NavbarPosition } from "@/types/SharedTypes";
+import { NavbarControlToggler } from "@/components/navbar/NavbarControlToggler";
 
 const positionClasses: Record<NavbarPosition, string> = {
   static: "static",
@@ -11,14 +20,101 @@ const positionClasses: Record<NavbarPosition, string> = {
 };
 
 const desktopLinkBase =
-  "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:text-accent";
+  "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-surface-over hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
 
 const mobileLinkBase =
-  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-text-secondary transition-colors duration-200 hover:bg-surface-over hover:text-accent";
+  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors duration-200 hover:bg-surface-over hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
 
-export const Navbar: FC<NavbarProps> = ({
+const activeLinkClasses = "bg-surface-over text-accent";
+
+const getLinkKey = (link: NavbarLink) => link.to ?? link.href;
+
+const LinkIcon = memo(function LinkIcon({ link }: { link: NavbarLink }) {
+  if (!link.Icon) {
+    return null;
+  }
+
+  return <link.Icon size={18} aria-hidden="true" className="shrink-0" />;
+});
+
+const DesktopLink = memo(function DesktopLink({
+  link,
+  activeHref,
+}: {
+  link: NavbarLink;
+  activeHref?: string;
+}) {
+  if (link.href !== undefined) {
+    const isActive = link.href === activeHref;
+
+    return (
+      <a
+        href={link.href}
+        aria-current={isActive ? "location" : undefined}
+        className={`${desktopLinkBase} ${isActive ? activeLinkClasses : "text-text-secondary"}`}
+      >
+        <LinkIcon link={link} />
+        {link.label}
+      </a>
+    );
+  }
+
+  return (
+    <NavLink
+      to={link.to}
+      className={({ isActive }) =>
+        `${desktopLinkBase} ${isActive ? activeLinkClasses : "text-text-secondary"}`
+      }
+    >
+      <LinkIcon link={link} />
+      {link.label}
+    </NavLink>
+  );
+});
+
+const MobileLink = memo(function MobileLink({
+  link,
+  activeHref,
+  onNavigate,
+}: {
+  link: NavbarLink;
+  activeHref?: string;
+  onNavigate: () => void;
+}) {
+  if (link.href !== undefined) {
+    const isActive = link.href === activeHref;
+
+    return (
+      <a
+        href={link.href}
+        onClick={onNavigate}
+        aria-current={isActive ? "location" : undefined}
+        className={`${mobileLinkBase} ${isActive ? activeLinkClasses : ""}`}
+      >
+        <LinkIcon link={link} />
+        <span>{link.label}</span>
+      </a>
+    );
+  }
+
+  return (
+    <NavLink
+      to={link.to}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `${mobileLinkBase} ${isActive ? activeLinkClasses : ""}`
+      }
+    >
+      <LinkIcon link={link} />
+      <span>{link.label}</span>
+    </NavLink>
+  );
+});
+
+export const Navbar = memo(function Navbar({
   links,
   brand,
+  controls,
   actions,
   position = "sticky",
   activeHref,
@@ -27,7 +123,7 @@ export const Navbar: FC<NavbarProps> = ({
   onOpenChange,
   "aria-label": ariaLabel = "Main navigation",
   className = "",
-}) => {
+}: NavbarProps) {
   if (links.length === 0 && !actions) {
     throw new Error("Navbar requires at least one link");
   }
@@ -51,6 +147,39 @@ export const Navbar: FC<NavbarProps> = ({
     [isControlled, onOpenChange],
   );
 
+  const handleBurgerToggle = useCallback(() => {
+    setMenuOpen(!menuOpen);
+  }, [menuOpen, setMenuOpen]);
+
+  const handleMobileNavigate = useCallback(() => {
+    setMenuOpen(false);
+  }, [setMenuOpen]);
+
+  const desktopLinks = useMemo(
+    () =>
+      links.map((link) => (
+        <DesktopLink
+          key={getLinkKey(link)}
+          link={link}
+          activeHref={activeHref}
+        />
+      )),
+    [links, activeHref],
+  );
+
+  const mobileLinks = useMemo(
+    () =>
+      links.map((link) => (
+        <MobileLink
+          key={getLinkKey(link)}
+          link={link}
+          activeHref={activeHref}
+          onNavigate={handleMobileNavigate}
+        />
+      )),
+    [links, activeHref, handleMobileNavigate],
+  );
+
   useEffect(() => {
     if (!menuOpen) {
       return;
@@ -64,98 +193,46 @@ export const Navbar: FC<NavbarProps> = ({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen, setMenuOpen]);
 
-  const renderLinkIcon = (link: NavbarLink) =>
-    link.Icon ? <link.Icon size={18} aria-hidden="true" /> : null;
-
-  const renderDesktopLink = (link: NavbarLink) => {
-    if (link.href === undefined) {
-      return (
-        <NavLink
-          key={link.to}
-          to={link.to}
-          className={({ isActive }) =>
-            `${desktopLinkBase} ${isActive ? "text-accent" : "text-text-secondary"}`
-          }
-        >
-          {renderLinkIcon(link)}
-          {link.label}
-        </NavLink>
-      );
-    }
-
-    const isActiveAnchor = link.href === activeHref;
-
-    return (
-      <a
-        key={link.href}
-        href={link.href}
-        aria-current={isActiveAnchor ? "location" : undefined}
-        className={`${desktopLinkBase} ${isActiveAnchor ? "text-accent" : "text-text-secondary"}`}
-      >
-        {renderLinkIcon(link)}
-        {link.label}
-      </a>
-    );
-  };
-
-  const renderMobileLink = (link: NavbarLink) => {
-    if (link.href === undefined) {
-      return (
-        <NavLink
-          key={link.to}
-          to={link.to}
-          onClick={() => setMenuOpen(false)}
-          className={({ isActive }) =>
-            `${mobileLinkBase} ${isActive ? "text-accent" : ""}`
-          }
-        >
-          {renderLinkIcon(link)}
-          <span>{link.label}</span>
-        </NavLink>
-      );
-    }
-
-    const isActiveAnchor = link.href === activeHref;
-
-    return (
-      <a
-        key={link.href}
-        href={link.href}
-        onClick={() => setMenuOpen(false)}
-        aria-current={isActiveAnchor ? "location" : undefined}
-        className={`${mobileLinkBase} ${isActiveAnchor ? "text-accent" : ""}`}
-      >
-        {renderLinkIcon(link)}
-        <span>{link.label}</span>
-      </a>
-    );
-  };
-
   return (
     <header
       className={`border-b border-border bg-surface text-text-primary ${positionClasses[position]} ${className}`}
     >
-      <nav aria-label={ariaLabel} className="flex items-center justify-between gap-4 px-4 py-3">
-        {brand && <div className="flex min-w-0 items-center gap-2">{brand}</div>}
+      <nav
+        aria-label={ariaLabel}
+        className="flex items-center justify-between gap-3 px-4 py-3 tab:gap-4 tab:px-6"
+      >
+        {controls && controls.enabled && (
+          <NavbarControlToggler onToggle={controls.onOpenControls} />
+        )}
+        {brand && (
+          <div className="flex min-w-0 flex-1 items-center gap-2">{brand}</div>
+        )}
         <div className="hidden items-center gap-1 tab:flex">
-          {links.map(renderDesktopLink)}
+          {desktopLinks}
           {actions}
         </div>
         <BurgerBtn
           open={menuOpen}
           controlsId={menuId}
-          onToggle={() => setMenuOpen(!menuOpen)}
+          onToggle={handleBurgerToggle}
           buttonRef={burgerRef}
         />
       </nav>
       {menuOpen && (
-        <div id={menuId} className="border-t border-border px-4 py-3 tab:hidden animate-fade-in-scale">
+        <div
+          id={menuId}
+          className="border-t border-border px-4 py-3 tab:hidden animate-fade-in-scale"
+        >
           <div className="flex flex-col gap-1">
-            {links.map(renderMobileLink)}
-            {actions}
+            {mobileLinks}
+            {actions && (
+              <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+                {actions}
+              </div>
+            )}
           </div>
         </div>
       )}
     </header>
   );
-};
+});

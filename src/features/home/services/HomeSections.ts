@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   MessagesSquare,
+  Scale,
   ScrollText,
   Settings,
   Wallet,
@@ -58,6 +59,16 @@ export const HOME_SECTIONS: SidebarSection[] = [
         to: "/home/settings",
         label: "Settings",
         Icon: Settings,
+      },
+    ],
+  },
+  {
+    label: "Legal",
+    links: [
+      {
+        to: "/legal",
+        label: "Legal center",
+        Icon: Scale,
       },
     ],
   },

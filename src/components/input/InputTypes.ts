@@ -1,4 +1,8 @@
-import type { ChangeEvent, InputHTMLAttributes } from "react";
+import type {
+  ChangeEvent,
+  InputHTMLAttributes,
+  ReactNode,
+} from "react";
 import type { LucideIcon } from "lucide-react";
 
 type AvailableIcon = LucideIcon;
@@ -141,7 +145,7 @@ export type CheckboxInputProps = Pick<
   | "onFocus"
   | "onBlur"
 > & {
-  label: string;
+  label: ReactNode;
   description?: string;
   error?: string;
   indeterminate?: boolean;

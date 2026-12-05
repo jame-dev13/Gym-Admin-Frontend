@@ -48,9 +48,6 @@ export const SiteFooter = () => (
           <Link to="/auth/register" className={linkClass}>
             Create account
           </Link>
-          <Link to="/home" className={linkClass}>
-            Member area
-          </Link>
         </nav>
 
         <nav aria-label="Legal links" className="flex flex-col gap-3">

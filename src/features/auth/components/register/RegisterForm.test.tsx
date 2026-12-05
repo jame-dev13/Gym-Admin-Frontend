@@ -72,6 +72,7 @@ const fillAndSubmit = async (
   await user.type(screen.getByLabelText("Name input"), name);
   await user.type(screen.getByLabelText("Email input"), email);
   await user.type(screen.getByLabelText("Password"), password);
+  await user.click(screen.getByRole("checkbox", { name: /I accept/i }));
   await user.click(screen.getByRole("button", { name: "Register button" }));
 };
 
@@ -146,6 +147,7 @@ describe("RegisterForm suite", () => {
     await user.type(screen.getByLabelText("Name input"), "Jane Doe");
     await user.type(screen.getByLabelText("Email input"), "jane@gym.com");
     await user.type(screen.getByLabelText("Password"), "secret");
+    await user.click(screen.getByRole("checkbox", { name: /I accept/i }));
     await user.click(screen.getByRole("button", { name: "Register button" }));
 
     await waitFor(() =>

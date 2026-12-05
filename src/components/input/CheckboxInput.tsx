@@ -41,7 +41,9 @@ export const CheckboxInput: FC<CheckboxInputProps> = ({
         id={inputId}
         type="checkbox"
         disabled={disabled}
-        aria-label={ariaLabel ?? label}
+        aria-label={
+          ariaLabel ?? (typeof label === "string" ? label : undefined)
+        }
         aria-describedby={describedBy || undefined}
         aria-invalid={Boolean(error) || undefined}
         className={`mt-0.5 size-5 shrink-0 cursor-pointer rounded border-2 accent-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 ${error ? "border-danger" : "border-border"} ${className}`}

@@ -9,10 +9,12 @@ import {
 } from "@/features/auth/components/shared";
 import { getLoginFormConfig } from "@/features/auth/services/login";
 import { UserRoundArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { AppForm } from "@/components/form/AppForm";
 import { Fieldset } from "@/components/form/Fieldset";
 import { useHandleLogin } from "@/features/auth/hooks/login";
 import { useAuthErrorLinkProvider } from "@/features/auth/hooks/useAuthErrorLinkProvider";
+import { LEGAL_PATHS } from "@/features/legal/services/LegalDocuments";
 
 const PAGE_TITLE = "Login | Gym Admin";
 
@@ -66,6 +68,24 @@ const LoginForm = () => {
           Login
         </SubmitBtn>
       </AppForm>
+
+      <p className="text-center text-xs leading-relaxed text-text-tertiary">
+        By logging in, you acknowledge that you have read our{" "}
+        <Link
+          to={LEGAL_PATHS.terms}
+          className="font-medium text-accent transition-colors hover:text-accent-emphasis hover:underline"
+        >
+          Terms of Use
+        </Link>{" "}
+        and{" "}
+        <Link
+          to={LEGAL_PATHS.privacy}
+          className="font-medium text-accent transition-colors hover:text-accent-emphasis hover:underline"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       <SocialAuthButtons />
 

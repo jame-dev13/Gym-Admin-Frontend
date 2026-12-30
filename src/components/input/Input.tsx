@@ -16,6 +16,7 @@ import {
   type FC,
 } from "react";
 import type {
+  AreaCode,
   DateInputProps,
   EmailInputProps,
   InputProps,
@@ -24,6 +25,8 @@ import type {
   TextInputProps,
 } from "./InputTypes";
 import { CommandBtn } from "@/components/buttons/Buttons";
+import { AreaCodeSelector } from "./AreaCodeSelector";
+import { AREA_CODES } from "./areaCodes";
 
 export const Input: FC<InputProps> = ({
   labelText = "",
@@ -113,53 +116,87 @@ export const NumberInput: FC<NumberInputProps> = (props) => {
   );
 };
 
-const formatPhone = (raw: string, separator: string) => {
-  const digits = raw.replace(/\D/g, "").slice(0, 10);
-  if (!digits) return "";
-  if (digits.length <= 3) return digits;
-  if (digits.length <= 6)
-    return `${digits.slice(0, 3)}${separator}${digits.slice(3)}`;
-  return `${digits.slice(0, 3)}${separator}${digits.slice(3, 6)}${separator}${digits.slice(6)}`;
+const PHONE_MAX_DIGITS = 10;
+
+const splitPhoneValue = (raw: string, fallbackLada: AreaCode) => {
+  const trimmed = String(raw ?? "").trim();
+  const matched = AREA_CODES.find(({ value }) => trimmed.startsWith(value));
+  const areaCode = matched?.value ?? fallbackLada;
+  const digits = (matched ? trimmed.slice(matched.value.length) : trimmed)
+    .replace(/\D/g, "")
+    .slice(0, PHONE_MAX_DIGITS);
+  return { areaCode, digits };
 };
 
 export const PhoneInput = ({
   defaultValue = "",
-  separator = " ",
   onChange,
+  lada = "+52",
+  disabled = false,
   ...rest
 }: PhoneInputProps) => {
-  const [value, setValue] = useState(() =>
-    formatPhone(String(defaultValue), separator),
+  const [state, setState] = useState(() =>
+    splitPhoneValue(String(defaultValue), lada),
   );
+
+  const value = state.digits ? `${state.areaCode} ${state.digits}` : "";
 
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
-      const next = formatPhone(e.currentTarget.value, separator);
-      e.currentTarget.value = next;
-      setValue(next);
+      const raw = e.currentTarget.value;
+      const matched = AREA_CODES.find(({ value }) => raw.startsWith(value));
+      const areaCode = matched?.value ?? state.areaCode;
+      const withoutLada = matched ? raw.slice(matched.value.length) : raw;
+      const digits = withoutLada
+        .replace(/\D/g, "")
+        .slice(0, PHONE_MAX_DIGITS);
+      e.currentTarget.value = digits ? `${areaCode} ${digits}` : "";
+      setState({ areaCode, digits });
       onChange?.(e);
     },
-    [onChange, separator],
+    [onChange, state.areaCode],
   );
 
+  const handleAreaCodeChange = useCallback((areaCode: AreaCode) => {
+    setState((previous) => ({ ...previous, areaCode }));
+  }, []);
+
   return (
-    <Input
-      type="tel"
-      inputMode="tel"
-      Icon={PhoneIcon}
-      labelText="Phone"
-      autoComplete=""
-      pattern="[0-9]{3} [0-9]{3} [0-9]{4}"
-      maxLength={13}
-      value={value}
-      aria-label="Phone input."
-      onChange={handleChange}
-      {...rest}
-    />
+    <div className="flex w-full items-end gap-2 sm:gap-3">
+      <div className="w-24 shrink-0 sm:w-28">
+        <AreaCodeSelector
+          value={state.areaCode}
+          onChange={handleAreaCodeChange}
+          disabled={disabled}
+          aria-label="Area code"
+        />
+      </div>
+      <Input
+        type="tel"
+        inputMode="tel"
+        Icon={PhoneIcon}
+        labelText="Phone"
+        autoComplete="tel"
+        pattern="\+[0-9]{1,3} [0-9]{10}"
+        maxLength={state.areaCode.length + 1 + PHONE_MAX_DIGITS}
+        value={value}
+        aria-label="Phone input."
+        disabled={disabled}
+        onChange={handleChange}
+        {...rest}
+      />
+    </div>
   );
 };
 
-export const PasswordInput = ({ name, className, labelText="Password", error, "aria-describedby": ariaDescribedBy, ...props }: InputProps) => {
+export const PasswordInput = ({
+  name,
+  className,
+  labelText = "Password",
+  error,
+  "aria-describedby": ariaDescribedBy,
+  ...props
+}: InputProps) => {
   const autoId = useId();
   const [type, setType] = useState<"text" | "password">(() => "password");
   const handleChangeType = useCallback(() => {

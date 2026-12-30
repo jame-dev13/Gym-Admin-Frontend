@@ -1,8 +1,4 @@
-import type {
-  ChangeEvent,
-  InputHTMLAttributes,
-  ReactNode,
-} from "react";
+import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 type AvailableIcon = LucideIcon;
@@ -67,6 +63,23 @@ export type DateInputProps = InputBaseProps &
     | "defaultValue"
   >;
 
+export type AreaCode = "+1" | "+52";
+
+export interface AreaCodeSelectorProps {
+  value?: AreaCode;
+  defaultValue?: AreaCode;
+  onChange?: (value: AreaCode) => void;
+  id?: string;
+  name?: string;
+  label?: string;
+  disabled?: boolean;
+  required?: boolean;
+  error?: string;
+  className?: string;
+  "aria-label"?: string;
+  "aria-describedby"?: string;
+}
+
 export type PhoneInputProps = InputBaseProps &
   Pick<
     InputHTMLProps,
@@ -80,7 +93,7 @@ export type PhoneInputProps = InputBaseProps &
     | "pattern"
     | "required"
   > & {
-    separator?: string;
+    lada?: AreaCode;
   };
 
 export type NumberInputProps = InputBaseProps &

@@ -1,5 +1,8 @@
 import { getCustomerQueryKeys } from "@/features/customer/services/customer-query-keys";
-import type { CustomerUpdateRequest } from "@/features/customer/types";
+import type {
+  CustomerCurrentRequest,
+  CustomerUpdateRequest,
+} from "@/features/customer/types";
 import { useMutationMapping } from "@/hooks/useClientMutator";
 
 const V1: string = import.meta.env.VITE_CUSTOMER_CURRENT_V1;
@@ -14,7 +17,7 @@ const customerMutationBase = {
 };
 
 export const useCreateCurrentCustomer = () =>
-  useMutationMapping<undefined, void>({
+  useMutationMapping<CustomerCurrentRequest, void>({
     uri: V2,
     method: "post",
     ...customerMutationBase,

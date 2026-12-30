@@ -163,8 +163,8 @@ export const FinalizeCurrentSubscriptionDialog = () => {
         checked={isConfirmed}
         onCheckedChange={setIsConfirmed}
         disabled={isPending}
-        label="I understand my membership will be finalized."
-        description="Finalizing closes the current subscription period."
+        label="I understand the subscription will be ended and will not be refunded."
+        description="Ending the subscription stops the current period immediately and cannot be reverted."
       />
     </CurrentSubscriptionConfirmDialog>
   );

@@ -5,7 +5,7 @@ import {
   getCustomerCreateConfig,
   getCustomerCurrentConfig,
   getCustomerUpdateConfig,
-} from "@/features/customer/services/customer-form--config";
+} from "@/features/customer/services/customer-form-config";
 import type {
   CustomerCreateRequest,
   CustomerResponse,

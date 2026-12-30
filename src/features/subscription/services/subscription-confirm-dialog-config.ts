@@ -27,7 +27,7 @@ const currentSubscriptionConfirmDialogConfig: Record<
   finalize: {
     title: "Finalize membership",
     description:
-      "Finalizing closes the current subscription period and cannot be reverted.",
+      "The subscription will be ended and will not be refunded. This action cannot be undone.",
     confirmLabel: "Finalize membership",
     pendingLabel: "Finalizing…",
     tone: "default",

@@ -194,7 +194,7 @@ const userRecycleTableConfig: TableRendererConfig<RecycleUser> = {
     placeholder: "Search recycle users…",
   },
   sort: {
-    properties: ["id", "name", "email"],
+    properties: ["id", "email", "role"],
     initialSortBy: "id",
     initialDirection: "asc",
   },

@@ -34,13 +34,6 @@ const SubscriptionOverviewFallback = () => (
   </div>
 );
 
-/**
- * Customer-facing subscription overview.
- *
- * Decides between the call to action that sends customers to the home
- * overview and the current subscription card from the payload of the
- * current-subscription endpoint. The modal host lives in `HomeLayout`.
- */
 export const SubscriptionOverviewLayout = () => {
   const { data, error, isPending, refetch } = useGetSubscription();
   const {

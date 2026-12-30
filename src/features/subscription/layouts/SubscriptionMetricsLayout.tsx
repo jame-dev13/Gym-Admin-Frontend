@@ -40,7 +40,7 @@ export const SubscriptionMetricsLayout = () => {
 
   const handleRefetch = async () => {
     try {
-      void (await refetch());
+      void await refetch();
     } catch {
       console.error("Error refetching subscription metrics:");
     }

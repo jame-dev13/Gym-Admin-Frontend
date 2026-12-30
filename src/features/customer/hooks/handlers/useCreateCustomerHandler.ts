@@ -52,6 +52,9 @@ export const useCreateCurrentCustomerHandler = () => {
   const navigate = useNavigate();
   return useMutationHandler({
     mutationHook: useCreateCurrentCustomer,
+    payloadBuilder: (fd) => ({
+      phoneContact: String(fd?.get("phoneContact") ?? ""),
+    }),
     resultHandlers: {
       onSuccess: () => {
         closeModal();

@@ -21,7 +21,7 @@ export const useUpdateCustomerHandler = (
     id,
     mutationHook: () => mutate,
     payloadBuilder: (fd) => ({
-      phoneContact: String(fd?.get("phoneContact")).split(" ").join(""),
+      phoneContact: String(fd?.get("phoneContact") ?? ""),
       addressInfo: {
         city: String(fd?.get("city") ?? ""),
         locality: String(fd?.get("locality") ?? ""),
@@ -46,7 +46,7 @@ export const useUpdateCurrentCustomerHandler = () => {
   return useMutationHandler({
     mutationHook: useUpdateCurrentCustomer,
     payloadBuilder: (fd) => ({
-      phoneContact: String(fd?.get("phoneContact")),
+      phoneContact: String(fd?.get("phoneContact") ?? ""),
       addressInfo: {
         city: String(fd?.get("city") ),
         locality: String(fd?.get("locality") ),

@@ -156,7 +156,6 @@ const CreateForm: FC<FormCreate> = (props) => {
                 labelText={label}
                 name={name}
                 aria-label={al}
-                separator="-"
                 required
               />
             ),

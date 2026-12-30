@@ -126,7 +126,7 @@ const HomeOverview = () => {
     );
   }
 
-  if (exists === false) {
+  if (!exists) {
     return (
       <section
         className="flex w-full flex-1 flex-col gap-6"

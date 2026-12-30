@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Compass, Home, LogIn } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Compass, LogIn, StepBack } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 const primaryLinkStyles = [
   "inline-flex",
@@ -51,6 +51,8 @@ const NotFoundPage = () => {
     document.title = "Gym Admin | Page not found";
   }, []);
 
+  const navigate = useNavigate();
+
   return (
     <main
       aria-labelledby="not-found-title"
@@ -82,11 +84,21 @@ const NotFoundPage = () => {
         </header>
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to="/" className={`${primaryLinkStyles} flex-1`}>
-            <Home size={18} aria-hidden="true" />
-            Back to home
-          </Link>
-          <Link to="/auth" className={`${secondaryLinkStyles} flex-1`}>
+          <button
+            type="button"
+            role="link"
+            aria-label="Step back button."
+            onClick={() => navigate(-1)}
+            className={`${primaryLinkStyles} flex-1`}
+          >
+            <StepBack size={18} aria-hidden="true" />
+            Back
+          </button>
+          <Link
+            to="/auth"
+            className={`${secondaryLinkStyles} flex-1`}
+            aria-label="Go to auth page link."
+          >
             <LogIn size={18} aria-hidden="true" />
             Go to sign in
           </Link>

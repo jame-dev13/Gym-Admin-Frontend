@@ -64,7 +64,7 @@ export const AdministrationOverviewInsights = () => {
   }
 
   return (
-    <div className="grid gap-3 max-xl:grid-cols-4 max-md:grid-cols-2">
+    <div className="grid grid-cols-2 gap-2">
       {dataCard.map(({ Icon, label, value }) => (
         <ResumeCard key={label} Icon={Icon} heading={label}>
           {value}

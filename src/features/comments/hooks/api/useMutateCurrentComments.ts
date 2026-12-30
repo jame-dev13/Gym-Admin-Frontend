@@ -13,7 +13,6 @@ const { current } = getCommentQueryKeys();
 
 const commentMutationBase = {
   invalidateKey: [...current.all()],
-  options: { meta: { clearAudit: true } },
 };
 
 export const useCreateCurrentComment = () =>

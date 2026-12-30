@@ -1,10 +1,8 @@
 import { DatabaseBackup } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
-import { useModalContext } from "@/context/useModalContext";
 import { useMakeBackupHandler } from "@/features/backup/hooks/handlers/useMakeBackupHandler";
 
 export const MakeBackupDialog = () => {
-  const { closeModal } = useModalContext();
   const { submit, isPending, error } = useMakeBackupHandler();
 
   return (
@@ -17,7 +15,6 @@ export const MakeBackupDialog = () => {
       Icon={DatabaseBackup}
       isPending={isPending}
       error={error?.message ?? null}
-      onCancel={closeModal}
       onConfirmSubmit={submit}
       confirmAriaLabel="Create backup confirm button."
     />
